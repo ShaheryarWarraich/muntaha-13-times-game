@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Muntaha's Power of 13 🦄</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family:'Chalkboard SE','Comic Sans MS','Segoe UI',sans-serif;
+    background: linear-gradient(160deg,#4c1d95 0%,#7c3aed 35%,#db2777 100%);
+    background-attachment: fixed;
+    color:#3b0764;
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; overflow-x:hidden;
+  }
+  #hdr {
+    width:100%; max-width:520px; padding:10px 14px 6px;
+    display:flex; align-items:center; gap:10px; color:#fff;
+  }
+  .lvlBadge {
+    background:#fbbf24; color:#78350f; font-weight:bold; border-radius:14px;
+    padding:6px 12px; font-size:15px; box-shadow:0 3px 0 #b45309; white-space:nowrap;
+  }
+  .xpWrap { flex:1; }
+  .xpBar { background:rgba(255,255,255,.25); border-radius:10px; height:14px; overflow:hidden; }
+  .xpFill { background:linear-gradient(90deg,#34d399,#a7f3d0); height:100%; width:0%; border-radius:10px; transition:width .5s; }
+  .xpTxt { font-size:11px; opacity:.9; margin-top:2px; text-align:center; }
+  .flame { font-size:15px; font-weight:bold; background:rgba(0,0,0,.25); padding:6px 10px; border-radius:14px; white-space:nowrap; }
+  #app { width:100%; max-width:520px; padding:8px 14px 30px; }
+  .card {
+    background:#fff; border-radius:22px; padding:18px; margin-bottom:14px;
+    box-shadow:0 6px 0 rgba(0,0,0,.18);
+  }
+  h1 { color:#fff; text-align:center; font-size:26px; margin:4px 0 2px; text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  .sub { color:#fce7f3; text-align:center; font-size:14px; margin-bottom:12px; }
+  .bigBtn {
+    display:block; width:100%; border:none; cursor:pointer; text-align:left;
+    background:#fff; border-radius:22px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 6px 0 rgba(0,0,0,.18); font-family:inherit; position:relative;
+    transition:transform .08s;
+  }
+  .bigBtn:active { transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.18); }
+  .bigBtn .em { font-size:34px; float:left; margin-right:14px; line-height:1.2; }
+  .bigBtn .nm { font-size:19px; font-weight:bold; color:#3b0764; }
+  .bigBtn .ds { font-size:13px; color:#7e22ce; margin-top:2px; }
+  .favTag {
+    position:absolute; top:-9px; right:12px; background:#f43f5e; color:#fff;
+    font-size:11px; font-weight:bold; padding:3px 10px; border-radius:10px;
+    box-shadow:0 2px 0 #9f1239;
+  }
+  .doneTag { position:absolute; top:-9px; right:12px; background:#10b981; color:#fff; font-size:11px; font-weight:bold; padding:3px 10px; border-radius:10px; }
+  .factGrid { display:grid; grid-template-columns:repeat(6,1fr); gap:7px; margin-top:10px; }
+  .factChip {
+    text-align:center; border-radius:12px; padding:7px 2px; font-size:13px; font-weight:bold;
+    background:#f3e8ff; color:#a78bfa;
+  }
+  .factChip.some { background:#fef3c7; color:#b45309; }
+  .factChip.done { background:#d1fae5; color:#047857; }
+  .rowBtns { display:flex; gap:10px; }
+  .rowBtns .bigBtn { text-align:center; padding:12px; }
+  .qCard { text-align:center; }
+  .qNum { font-size:13px; color:#a855f7; font-weight:bold; letter-spacing:1px; }
+  .qText { font-size:38px; font-weight:bold; color:#3b0764; margin:14px 0; line-height:1.25; }
+  .qText small { font-size:18px; color:#9333ea; display:block; margin-bottom:6px; font-weight:normal; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .opt {
+    border:none; cursor:pointer; font-family:inherit; font-size:26px; font-weight:bold;
+    background:#ede9fe; color:#5b21b6; border-radius:18px; padding:18px 6px;
+    box-shadow:0 5px 0 #c4b5fd; transition:transform .08s;
+  }
+  .opt:active { transform:translateY(3px); box-shadow:0 2px 0 #c4b5fd; }
+  .opt.good { background:#34d399; color:#fff; box-shadow:0 5px 0 #059669; animation:pop .4s; }
+  .opt.bad { background:#f87171; color:#fff; box-shadow:0 5px 0 #b91c1c; animation:shake .4s; }
+  .opt.reveal { background:#fbbf24; color:#78350f; box-shadow:0 5px 0 #b45309; }
+  @keyframes pop { 50% { transform:scale(1.12); } }
+  @keyframes shake { 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+  .feedback { min-height:30px; font-size:19px; font-weight:bold; margin-top:12px; }
+  .feedback.ok { color:#059669; }
+  .feedback.no { color:#dc2626; }
+  .streakRow { font-size:15px; color:#b45309; font-weight:bold; margin-top:6px; min-height:22px; }
+  .lily { display:inline-block; background:#a7f3d0; border-radius:50%; width:58px; height:58px; line-height:58px; font-size:17px; font-weight:bold; color:#065f46; margin:3px; box-shadow:0 4px 0 #059669; }
+  .lily.q { background:#fde68a; color:#92400e; box-shadow:0 4px 0 #d97706; font-size:24px; }
+  .blocks { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .tenRod { background:#818cf8; border-radius:8px; width:26px; height:86px; box-shadow:0 3px 0 #4338ca; position:relative; }
+  .tenRod::after { content:"10"; position:absolute; bottom:4px; left:0; right:0; color:#fff; font-size:12px; font-weight:bold; text-align:center; }
+  .oneDot { background:#f472b6; border-radius:50%; width:24px; height:24px; box-shadow:0 3px 0 #be185d; align-self:flex-end; }
+  .slideBtn {
+    border:none; cursor:pointer; font-family:inherit; font-size:19px; font-weight:bold;
+    background:#8b5cf6; color:#fff; border-radius:16px; padding:13px 30px; margin-top:14px;
+    box-shadow:0 5px 0 #5b21b6;
+  }
+  .slideBtn:active { transform:translateY(3px); box-shadow:0 2px 0 #5b21b6; }
+  .slideBtn.ghost { background:#e9d5ff; color:#6b21a8; box-shadow:0 5px 0 #c084fc; }
+  .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:280px; margin:14px auto 0; }
+  .key {
+    border:none; cursor:pointer; font-family:inherit; font-size:26px; font-weight:bold;
+    background:#ede9fe; color:#5b21b6; border-radius:16px; padding:14px 0; box-shadow:0 4px 0 #c4b5fd;
+  }
+  .key:active { transform:translateY(2px); box-shadow:0 2px 0 #c4b5fd; }
+  .key.ok { background:#34d399; color:#fff; box-shadow:0 4px 0 #059669; }
+  .key.del { background:#fecaca; color:#b91c1c; box-shadow:0 4px 0 #f87171; }
+  .typedBox {
+    font-size:40px; font-weight:bold; color:#3b0764; background:#faf5ff; border:3px dashed #c084fc;
+    border-radius:16px; min-height:64px; line-height:58px; max-width:220px; margin:0 auto;
+  }
+  .timerWrap { background:#f3e8ff; border-radius:8px; height:12px; overflow:hidden; margin-bottom:10px; }
+  .timerFill { background:linear-gradient(90deg,#f59e0b,#ef4444); height:100%; width:100%; border-radius:8px; }
+  .stars { font-size:52px; letter-spacing:6px; margin:8px 0; }
+  .badgeRow { display:flex; align-items:center; gap:12px; background:#faf5ff; border-radius:16px; padding:10px 14px; margin-bottom:10px; }
+  .badgeRow.locked { opacity:.4; filter:grayscale(1); }
+  .badgeRow .be { font-size:32px; }
+  .badgeRow .bn { font-weight:bold; font-size:15px; color:#3b0764; }
+  .badgeRow .bd { font-size:12px; color:#7e22ce; }
+  #toasts { position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:50; width:90%; max-width:380px; }
+  .toast {
+    background:#fbbf24; color:#78350f; font-weight:bold; border-radius:16px; padding:12px 16px;
+    margin-bottom:8px; box-shadow:0 5px 14px rgba(0,0,0,.3); font-size:15px; text-align:center;
+    animation:dropIn .4s;
+  }
+  @keyframes dropIn { from { transform:translateY(-40px); opacity:0; } }
+  .confettiBit { position:fixed; top:-20px; width:12px; height:12px; z-index:60; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+  .patternTable { width:100%; border-collapse:collapse; font-size:15px; }
+  .patternTable td { padding:5px 8px; text-align:center; border-bottom:1px solid #f3e8ff; }
+  .patternTable .u { color:#db2777; font-weight:bold; font-size:18px; }
+  .patternTable .t { color:#7c3aed; font-weight:bold; font-size:18px; }
+  .footerLinks { text-align:center; margin-top:6px; }
+  .footerLinks button { background:none; border:none; color:#fce7f3; font-family:inherit; font-size:13px; cursor:pointer; text-decoration:underline; margin:0 8px; }
+  .ratingBtns { display:flex; justify-content:center; gap:14px; margin-top:8px; }
+  .ratingBtns button { font-size:38px; background:none; border:none; cursor:pointer; transition:transform .1s; }
+  .ratingBtns button:active { transform:scale(1.3); }
+  .homeBtn { position:absolute; }
+  .backLink { background:none; border:none; color:#a855f7; font-family:inherit; font-size:14px; cursor:pointer; text-decoration:underline; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<div id="hdr">
+  <div class="lvlBadge" id="lvlBadge">⭐ Lv 1</div>
+  <div class="xpWrap">
+    <div class="xpBar"><div class="xpFill" id="xpFill"></div></div>
+    <div class="xpTxt" id="xpTxt"></div>
+  </div>
+  <div class="flame" id="dayFlame">🔥 0</div>
+  <div class="flame" id="runFlame">⚡ 0</div>
+</div>
+<div id="app"></div>
+<div id="toasts"></div>
+
+<script>
+/* ================= STATE ================= */
+const KEY = 'muntaha13v1';
+const DEF = {
+  xp:0, soundOn:true,
+  daily:{streak:0,last:''},
+  bestRun:0, totalCorrect:0,
+  facts:{},                       // n -> {c,w}
+  modes:{split:{p:0,l:0}, hop:{p:0,l:0}, speed:{p:0,l:0}, mystery:{p:0,l:0}},
+  ach:[], learnDone:false, bossBest:-1
+};
+let S;
+try { S = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem(KEY)||'{}')); }
+catch(e){ S = JSON.parse(JSON.stringify(DEF)); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+let runStreak = 0;   // in-session correct streak
+let sess = null;     // current game session
+
+/* daily streak */
+(function(){
+  const d = new Date(); const today = d.toISOString().slice(0,10);
+  const y = new Date(d.getTime()-86400000).toISOString().slice(0,10);
+  if (S.daily.last === today) {}
+  else if (S.daily.last === y) { S.daily.streak++; S.daily.last = today; }
+  else { S.daily.streak = 1; S.daily.last = today; }
+  save();
+})();
+
+/* ================= HELPERS ================= */
+const app = document.getElementById('app');
+function fact(n){ if(!S.facts[n]) S.facts[n]={c:0,w:0}; return S.facts[n]; }
+function mastery(n){ const f=fact(n); return Math.max(0, Math.min(5, f.c - f.w)); }
+function level(){ return Math.floor(S.xp/120)+1; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pickN(exclude){
+  const pool=[];
+  for(let n=1;n<=12;n++){
+    if(exclude.includes(n)) continue;
+    const f=fact(n);
+    let w = 3 + f.w*3 - Math.min(f.c,3);
+    if (mastery(n)>=3) w -= 1;
+    if(w<1) w=1;
+    for(let i=0;i<w;i++) pool.push(n);
+  }
+  if(!pool.length) return 1+Math.floor(Math.random()*12);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function distractors(ans, near13){
+  const cand = near13
+    ? [ans+13,ans-13,ans+10,ans-10,ans+3,ans-3,ans+1,ans+30,ans-30]
+    : [ans+1,ans-1,ans+2,ans-2,ans+3,ans-3];
+  const out=[];
+  for(const c of shuffle(cand)){ if(c>0 && c!==ans && !out.includes(c)){ out.push(c); if(out.length===3) break; } }
+  while(out.length<3){ const c=ans+3+out.length*7; if(!out.includes(c)) out.push(c); }
+  return out;
+}
+function updateHeader(){
+  const lv=level(), into=S.xp - (lv-1)*120;
+  document.getElementById('lvlBadge').textContent = '⭐ Lv '+lv;
+  document.getElementById('xpFill').style.width = Math.min(100, into/120*100)+'%';
+  document.getElementById('xpTxt').textContent = into+' / 120 XP to next level';
+  document.getElementById('dayFlame').textContent = '🔥 '+S.daily.streak;
+  document.getElementById('runFlame').textContent = '⚡ '+runStreak;
+}
+function addXP(n){
+  const before = level();
+  S.xp += n; save(); updateHeader();
+  const after = level();
+  if(after>before){ toast('🎉 LEVEL UP! You are now Level '+after+'!'); confetti(); sfx('level'); }
+  if(after>=3) unlock('level3');
+  if(after>=5) unlock('level5');
+}
+
+/* ================= SOUND ================= */
+let AC=null;
+function beep(freq, dur, delay, type){
+  if(!S.soundOn) return;
+  try{
+    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||'triangle'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.001, AC.currentTime+delay);
+    g.gain.exponentialRampToValueAtTime(0.22, AC.currentTime+delay+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+delay+dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(AC.currentTime+delay); o.stop(AC.currentTime+delay+dur+0.05);
+  }catch(e){}
+}
+function sfx(kind){
+  if(kind==='good'){ beep(660,.12,0); beep(880,.15,.1); }
+  if(kind==='bad'){ beep(180,.25,0,'sawtooth'); }
+  if(kind==='ach'){ beep(523,.12,0); beep(659,.12,.11); beep(784,.12,.22); beep(1047,.25,.33); }
+  if(kind==='level'){ beep(523,.1,0); beep(659,.1,.09); beep(784,.1,.18); beep(880,.1,.27); beep(1047,.3,.36); }
+  if(kind==='tap'){ beep(500,.05,0); }
+}
+
+/* ================= CONFETTI & TOASTS ================= */
+function confetti(){
+  const colors=['#f43f5e','#fbbf24','#34d399','#818cf8','#f472b6','#22d3ee'];
+  for(let i=0;i<45;i++){
+    const b=document.createElement('div');
+    b.className='confettiBit';
+    b.style.left=Math.random()*100+'vw';
+    b.style.background=colors[i%colors.length];
+    b.style.borderRadius = Math.random()>.5?'50%':'3px';
+    b.style.animationDuration = (1.6+Math.random()*1.4)+'s';
+    b.style.animationDelay = (Math.random()*.4)+'s';
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(), 3500);
+  }
+}
+function toast(msg){
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>t.remove(), 3200);
+}
+
+/* ================= ACHIEVEMENTS ================= */
+const ACH=[
+  {id:'first',    emoji:'🌱', name:'First Spark',    desc:'Answer your first question correctly'},
+  {id:'learn',    emoji:'🧠', name:'Brainy Start',   desc:'Finish the Learn the Trick lesson'},
+  {id:'streak5',  emoji:'🔥', name:'Hot Streak',     desc:'Get 5 correct in a row'},
+  {id:'streak10', emoji:'⚡', name:'Unstoppable',    desc:'Get 10 correct in a row'},
+  {id:'explorer', emoji:'🗺️', name:'Explorer',       desc:'Try every practice game'},
+  {id:'level3',   emoji:'🚀', name:'Rising Star',    desc:'Reach Level 3'},
+  {id:'level5',   emoji:'👑', name:'Queen of 13',    desc:'Reach Level 5'},
+  {id:'half',     emoji:'🌟', name:'Half Master',    desc:'Master 6 different facts'},
+  {id:'all',      emoji:'💎', name:'Master of 13',   desc:'Master ALL 12 facts'},
+  {id:'boss',     emoji:'🛡️', name:'Boss Challenger',desc:'Finish a Boss Battle test'},
+  {id:'perfect',  emoji:'🏆', name:'Perfect Boss',   desc:'Score 12/12 in the Boss Battle'},
+  {id:'day3',     emoji:'📅', name:'Coming Back',    desc:'Play 3 days in a row'},
+];
+function unlock(id){
+  if(S.ach.includes(id)) return;
+  S.ach.push(id); save();
+  const a=ACH.find(x=>x.id===id);
+  toast(a.emoji+' Achievement unlocked: '+a.name+'!');
+  sfx('ach'); confetti();
+}
+function checkMasteryAch(){
+  let m=0; for(let n=1;n<=12;n++) if(mastery(n)>=3) m++;
+  if(m>=6) unlock('half');
+  if(m>=12) unlock('all');
+}
+
+/* ================= RECORDING ANSWERS ================= */
+function recordAnswer(n, correct){
+  const f=fact(n);
+  if(correct){
+    f.c++; S.totalCorrect++;
+    runStreak++;
+    if(runStreak>S.bestRun) S.bestRun=runStreak;
+    unlock('first');
+    if(runStreak>=5) unlock('streak5');
+    if(runStreak>=10) unlock('streak10');
+    if(S.daily.streak>=3) unlock('day3');
+    checkMasteryAch();
+  } else {
+    f.w++; runStreak=0;
+  }
+  save(); updateHeader();
+}
+
+/* ================= HOME ================= */
+const MODES={
+  split:  {name:'Split Magic',   emoji:'🪄', desc:'Use the 10 + 3 trick step by step'},
+  hop:    {name:'Number Hop',    emoji:'🐸', desc:'Skip-count along the lily pads'},
+  speed:  {name:'Speed Stars',   emoji:'⚡', desc:'Quick-fire questions'},
+  mystery:{name:'Mystery Number',emoji:'🕵️', desc:'Find the hidden number'},
+};
+function modeScore(m){ return S.modes[m].l*4 + S.modes[m].p; }
+
+function home(){
+  sess=null; clearBossTimer();
+  const order = Object.keys(MODES).sort((a,b)=>modeScore(b)-modeScore(a));
+  const favShown = modeScore(order[0])>=3;
+  let chips='';
+  for(let n=1;n<=12;n++){
+    const m=mastery(n);
+    const cls = m>=3?'done':(m>=1?'some':'');
+    chips += `<div class="factChip ${cls}">×${n}${m>=3?' ✓':''}</div>`;
+  }
+  let modeCards='';
+  order.forEach((m,i)=>{
+    const M=MODES[m];
+    modeCards += `<button class="bigBtn" onclick="startMode('${m}')">
+      ${i===0&&favShown?'<span class="favTag">💜 Muntaha’s favourite!</span>':''}
+      <span class="em">${M.emoji}</span>
+      <span class="nm">${M.name}</span>
+      <div class="ds">${M.desc}</div>
+    </button>`;
+  });
+  app.innerHTML = `
+    <h1>🦄 Muntaha's Power of 13</h1>
+    <div class="sub">Learn the 13 times table &amp; become the Queen of 13!</div>
+    <button class="bigBtn" onclick="startLearn()">
+      ${S.learnDone?'<span class="doneTag">✓ Done — replay anytime</span>':''}
+      <span class="em">📖</span>
+      <span class="nm">Learn the Trick</span>
+      <div class="ds">2-minute secret: 13 is just 10 + 3!</div>
+    </button>
+    ${modeCards}
+    <button class="bigBtn" onclick="startBoss()" style="background:linear-gradient(120deg,#fbbf24,#f59e0b);">
+      <span class="em">🐉</span>
+      <span class="nm">Boss Battle — Test Yourself!</span>
+      <div class="ds" style="color:#78350f;">12 questions, type the answers. ${S.bossBest>=0?'Best: '+S.bossBest+'/12':'Can you beat the dragon?'}</div>
+    </button>
+    <div class="card">
+      <b style="color:#7c3aed;">🗺️ Your 13-facts map</b>
+      <div style="font-size:12px;color:#a855f7;">Green = mastered! Answer facts correctly to fill the map.</div>
+      <div class="factGrid">${chips}</div>
+    </div>
+    <div class="rowBtns">
+      <button class="bigBtn" onclick="badges()" style="flex:1;"><span class="nm">🏅 Badges (${S.ach.length}/${ACH.length})</span></button>
+      <button class="bigBtn" onclick="toggleSound()" style="flex:1;"><span class="nm">${S.soundOn?'🔊 Sound on':'🔇 Sound off'}</span></button>
+    </div>
+    <div class="footerLinks"><button onclick="guide()">Grown-up guide</button></div>
+  `;
+  updateHeader();
+}
+function toggleSound(){ S.soundOn=!S.soundOn; save(); home(); }
+
+/* ================= LEARN ================= */
+let learnIdx=0;
+const SLIDES=[
+  {html:`<div class="qText" style="font-size:28px;">Hi Muntaha! 👋<br>Ready for a secret?</div>
+    <p style="font-size:17px;color:#6b21a8;">The 13 times table looks scary… but it hides a <b>magic trick</b> that makes it EASY. Let's learn it in 2 minutes!</p>`},
+  {html:`<div class="qText" style="font-size:26px;">13 is just <span style="color:#818cf8;">10</span> + <span style="color:#f472b6;">3</span></div>
+    <div class="blocks"><div class="tenRod"></div><div class="oneDot"></div><div class="oneDot"></div><div class="oneDot"></div></div>
+    <p style="font-size:16px;color:#6b21a8;">One big <b style="color:#4338ca;">ten-rod</b> and three little <b style="color:#be185d;">dots</b>. That's all 13 is!</p>`},
+  {html:`<div class="qText" style="font-size:24px;"><small>The Magic Trick ✨</small>13 × 6 = ?</div>
+    <p style="font-size:17px;color:#6b21a8;line-height:1.7;">
+    Step 1: <b style="color:#4338ca;">10 × 6 = 60</b><br>
+    Step 2: <b style="color:#be185d;">3 × 6 = 18</b><br>
+    Step 3: <b style="color:#059669;">60 + 18 = 78</b> 🎉<br><br>
+    You already know your 10s and 3s — so you already know your 13s!</p>`},
+  {quiz:{q:'Your turn! First step of 13 × 4:<br>10 × 4 = ?', a:40, opts:[40,44,30,14]}},
+  {quiz:{q:'Great! Next step:<br>3 × 4 = ?', a:12, opts:[12,7,16,9]}},
+  {quiz:{q:'Last step! 40 + 12 = ?<br><small style="font-size:16px;">(so 13 × 4 = …)</small>', a:52, opts:[52,42,62,50]}},
+  {html:`<div class="qText" style="font-size:22px;">There's a pattern too! 🔍</div>
+    <table class="patternTable">
+      <tr><td>13×1</td><td><span class="t">1</span><span class="u">3</span></td><td>13×2</td><td><span class="t">2</span><span class="u">6</span></td><td>13×3</td><td><span class="t">3</span><span class="u">9</span></td></tr>
+      <tr><td>13×4</td><td><span class="t">5</span><span class="u">2</span></td><td>13×5</td><td><span class="t">6</span><span class="u">5</span></td><td>13×6</td><td><span class="t">7</span><span class="u">8</span></td></tr>
+      <tr><td>13×7</td><td><span class="t">9</span><span class="u">1</span></td><td>13×8</td><td><span class="t">10</span><span class="u">4</span></td><td>13×9</td><td><span class="t">11</span><span class="u">7</span></td></tr>
+      <tr><td>13×10</td><td><span class="t">13</span><span class="u">0</span></td><td>13×11</td><td><span class="t">14</span><span class="u">3</span></td><td>13×12</td><td><span class="t">15</span><span class="u">6</span></td></tr>
+    </table>
+    <p style="font-size:15px;color:#6b21a8;margin-top:8px;">The <span class="u">pink last digits</span> go 3, 6, 9, 2, 5, 8, 1, 4, 7, 0 — like counting by 3s! 🩷</p>`},
+  {html:`<div class="qText" style="font-size:24px;">You know the trick! 🎓</div>
+    <p style="font-size:17px;color:#6b21a8;">Now play the practice games to become super fast, and fight the 🐉 Boss when you feel ready.<br><br><b>+30 XP for finishing the lesson!</b></p>`},
+];
+function startLearn(){ learnIdx=0; renderSlide(); }
+function renderSlide(){
+  const s=SLIDES[learnIdx];
+  const last = learnIdx===SLIDES.length-1;
+  let inner;
+  if(s.quiz){
+    const opts = shuffle(s.quiz.opts);
+    inner = `<div class="qText" style="font-size:26px;">${s.quiz.q}</div>
+      <div class="opts">${opts.map(o=>`<button class="opt" onclick="learnPick(this,${o})">${o}</button>`).join('')}</div>
+      <div class="feedback" id="fb"></div>`;
+  } else {
+    inner = s.html + `<button class="slideBtn" onclick="learnNext()">${last?'Finish! 🎉':'Next ➡️'}</button>`;
+  }
+  app.innerHTML = `<button class="backLink" onclick="home()">⬅ Home</button>
+    <div class="card qCard">
+      <div class="qNum">LEARN THE TRICK · ${learnIdx+1} / ${SLIDES.length}</div>
+      ${inner}
+    </div>`;
+}
+function learnPick(btn, val){
+  const s=SLIDES[learnIdx]; const fb=document.getElementById('fb');
+  if(val===s.quiz.a){
+    btn.classList.add('good'); sfx('good');
+    fb.textContent='YES! Amazing! 🌟'; fb.className='feedback ok';
+    document.querySelectorAll('.opt').forEach(o=>o.onclick=null);
+    setTimeout(learnNext, 900);
+  } else {
+    btn.classList.add('bad'); sfx('bad');
+    fb.textContent='Almost — try again! 💪'; fb.className='feedback no';
+    setTimeout(()=>btn.classList.remove('bad'), 500);
+  }
+}
+function learnNext(){
+  learnIdx++;
+  if(learnIdx>=SLIDES.length){
+    if(!S.learnDone){ S.learnDone=true; save(); addXP(30); unlock('learn'); }
+    home();
+  } else renderSlide();
+}
+
+/* ================= PRACTICE ENGINE ================= */
+const CHEERS=['Awesome! 🌟','You rock! 🎸','Brilliant! ✨','Super! 🦸‍♀️','Wow, fast! ⚡','Genius! 🧠','Perfect! 💯'];
+function startMode(m){
+  S.modes[m].p++; save();
+  if(Object.values(S.modes).every(x=>x.p>0)) unlock('explorer');
+  sess={mode:m, i:0, total:6, correct:0, used:[], xpGain:0};
+  nextQ();
+}
+function nextQ(){
+  if(sess.i>=sess.total) return endRound();
+  const n=pickN(sess.used.slice(-4));
+  sess.used.push(n); sess.n=n; sess.stepIdx=0;
+  buildSteps(n);
+  renderStep();
+}
+function buildSteps(n){
+  const m=sess.mode, ans=13*n;
+  if(m==='split'){
+    sess.steps=[
+      {q:`<small>The magic trick! 13 × ${n}</small>First: 10 × ${n} = ?`, a:10*n, d:distractors(10*n,false)},
+      {q:`<small>13 × ${n}</small>Next: 3 × ${n} = ?`, a:3*n, d:distractors(3*n,false)},
+      {q:`<small>13 × ${n}</small>Now add! ${10*n} + ${3*n} = ?`, a:ans, d:distractors(ans,true)},
+    ];
+  } else if(m==='speed'){
+    sess.steps=[{q:`13 × ${n} = ?`, a:ans, d:distractors(ans,true)}];
+  } else if(m==='mystery'){
+    const d = shuffle([1,2,3,4,5,6,7,8,9,10,11,12].filter(x=>x!==n)).slice(0,3);
+    sess.steps=[{q:`<small>Detective time! 🔎</small>13 × ❓ = ${ans}`, a:n, d}];
+  } else if(m==='hop'){
+    const k=Math.max(1,n-1);
+    let pads='';
+    const startIdx=Math.max(1,k-2);
+    for(let j=startIdx;j<=k;j++) pads+=`<span class="lily">${13*j}</span>`;
+    pads+=`<span class="lily q">?</span>`;
+    sess.n=k+1; // the fact actually asked
+    sess.steps=[{q:`<small>Hop by 13s! 🐸</small><div>${pads}</div>What number is on the golden pad?`, a:13*(k+1), d:distractors(13*(k+1),true)}];
+  }
+}
+function renderStep(){
+  const st=sess.steps[sess.stepIdx];
+  const opts=shuffle([st.a, ...st.d]);
+  const M=MODES[sess.mode];
+  app.innerHTML = `<button class="backLink" onclick="home()">⬅ Home</button>
+    <div class="card qCard">
+      <div class="qNum">${M.emoji} ${M.name.toUpperCase()} · Question ${sess.i+1} / ${sess.total}</div>
+      <div class="qText">${st.q}</div>
+      <div class="opts">${opts.map(o=>`<button class="opt" data-v="${o}" onclick="pickOpt(this,${o})">${o}</button>`).join('')}</div>
+      <div class="feedback" id="fb"></div>
+      <div class="streakRow">${runStreak>=2?'⚡ Streak: '+runStreak+' — keep going!':''}</div>
+    </div>`;
+}
+function pickOpt(btn, val){
+  const st=sess.steps[sess.stepIdx];
+  const fb=document.getElementById('fb');
+  document.querySelectorAll('.opt').forEach(o=>o.onclick=null);
+  if(val===st.a){
+    btn.classList.add('good'); sfx('good');
+    const lastStep = sess.stepIdx===sess.steps.length-1;
+    fb.textContent = lastStep ? CHEERS[Math.floor(Math.random()*CHEERS.length)] : 'Yes! Next step… ✨';
+    fb.className='feedback ok';
+    if(lastStep){
+      sess.correct++; sess.qWrong=false;
+      recordAnswer(sess.n, true);
+      const bonus = 10 + Math.min(runStreak,5)*2;
+      sess.xpGain += bonus; addXP(bonus);
+      sess.i++;
+      setTimeout(nextQ, 950);
+    } else {
+      sess.stepIdx++;
+      setTimeout(renderStep, 750);
+    }
+  } else {
+    btn.classList.add('bad'); sfx('bad');
+    const right=document.querySelector(`.opt[data-v="${st.a}"]`);
+    if(right) right.classList.add('reveal');
+    fb.textContent=`It was ${st.a}. You'll smash it next time! 💪`;
+    fb.className='feedback no';
+    recordAnswer(sess.n, false);
+    sess.i++;
+    setTimeout(nextQ, 1600);
+  }
+}
+function endRound(){
+  const sc=sess.correct, tot=sess.total;
+  const stars = sc===tot?3 : sc>=tot-1?2 : sc>=tot-2?1 : 0;
+  if(stars===3) confetti();
+  const m=sess.mode;
+  app.innerHTML = `
+    <div class="card qCard">
+      <div class="qNum">ROUND COMPLETE!</div>
+      <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+      <div class="qText" style="font-size:26px;">${sc} / ${tot} correct<br><small>+${sess.xpGain} XP earned!</small></div>
+      <div style="font-size:16px;color:#6b21a8;font-weight:bold;">How fun was that?</div>
+      <div class="ratingBtns">
+        <button onclick="rate('${m}',2)">😍</button>
+        <button onclick="rate('${m}',1)">🙂</button>
+        <button onclick="rate('${m}',0)">😐</button>
+      </div>
+      <div id="afterRate" style="display:none;">
+        <button class="slideBtn" onclick="startMode('${m}')">Play again 🔁</button>
+        <button class="slideBtn ghost" onclick="home()">Home 🏠</button>
+      </div>
+    </div>`;
+}
+function rate(m, love){
+  S.modes[m].l += love; save(); sfx('tap');
+  document.querySelector('.ratingBtns').style.display='none';
+  document.getElementById('afterRate').style.display='block';
+  if(love===2) toast('💜 Noted! I’ll show you more '+MODES[m].name+'!');
+}
+
+/* ================= BOSS BATTLE ================= */
+let bossTO=null, bossIV=null;
+function clearBossTimer(){ if(bossTO){clearTimeout(bossTO);bossTO=null;} if(bossIV){clearInterval(bossIV);bossIV=null;} }
+function startBoss(){
+  sess={boss:true, list:shuffle([1,2,3,4,5,6,7,8,9,10,11,12]), i:0, correct:0, typed:''};
+  bossQ();
+}
+function bossQ(){
+  clearBossTimer();
+  if(sess.i>=12) return bossEnd();
+  sess.typed='';
+  const n=sess.list[sess.i];
+  app.innerHTML = `<button class="backLink" onclick="home()">⬅ Give up (boss wins!)</button>
+    <div class="card qCard">
+      <div class="qNum">🐉 BOSS BATTLE · ${sess.i+1} / 12 · Score ${sess.correct}</div>
+      <div class="timerWrap"><div class="timerFill" id="tFill"></div></div>
+      <div class="qText">13 × ${n} = ?</div>
+      <div class="typedBox" id="typed">&nbsp;</div>
+      <div class="keypad">
+        ${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="key" onclick="bossKey(${d})">${d}</button>`).join('')}
+        <button class="key del" onclick="bossKey(-1)">⌫</button>
+        <button class="key" onclick="bossKey(0)">0</button>
+        <button class="key ok" onclick="bossSubmit()">✓</button>
+      </div>
+      <div class="feedback" id="fb"></div>
+    </div>`;
+  const fill=document.getElementById('tFill');
+  const T=20000, t0=Date.now();
+  bossIV=setInterval(()=>{ fill.style.width=Math.max(0,100-(Date.now()-t0)/T*100)+'%'; },100);
+  bossTO=setTimeout(()=>bossResolve(false, true), T);
+}
+function bossKey(d){
+  sfx('tap');
+  if(d===-1) sess.typed=sess.typed.slice(0,-1);
+  else if(sess.typed.length<3) sess.typed+=d;
+  document.getElementById('typed').innerHTML = sess.typed||'&nbsp;';
+}
+function bossSubmit(){
+  if(!sess.typed) return;
+  bossResolve(parseInt(sess.typed,10)===13*sess.list[sess.i], false);
+}
+function bossResolve(ok, timedOut){
+  clearBossTimer();
+  const n=sess.list[sess.i], fb=document.getElementById('fb');
+  recordAnswer(n, ok);
+  if(ok){
+    sess.correct++; addXP(15); sfx('good');
+    fb.textContent='Direct hit on the dragon! 🎯'; fb.className='feedback ok';
+  } else {
+    sfx('bad');
+    fb.textContent=(timedOut?'Time’s up! ':'')+`13 × ${n} = ${13*n}`; fb.className='feedback no';
+  }
+  sess.i++;
+  setTimeout(bossQ, ok?800:1600);
+}
+function bossEnd(){
+  const sc=sess.correct;
+  const stars = sc===12?3 : sc>=10?2 : sc>=7?1 : 0;
+  if(sc>S.bossBest){ S.bossBest=sc; save(); }
+  unlock('boss');
+  if(sc===12){ unlock('perfect'); confetti(); }
+  else if(stars>=2) confetti();
+  app.innerHTML = `
+    <div class="card qCard">
+      <div class="qNum">🐉 BOSS BATTLE RESULT</div>
+      <div style="font-size:60px;">${sc===12?'🏆':sc>=10?'🥳':sc>=7?'💪':'🛡️'}</div>
+      <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+      <div class="qText" style="font-size:26px;">${sc} / 12<br><small>${sc===12?'PERFECT! The dragon bows to the Queen of 13!':sc>=10?'The dragon is defeated! Amazing!':sc>=7?'So close! One more practice round and you’ve got this!':'Good try! Play Split Magic, then come back stronger!'}</small></div>
+      <button class="slideBtn" onclick="startBoss()">Rematch! ⚔️</button>
+      <button class="slideBtn ghost" onclick="home()">Home 🏠</button>
+    </div>`;
+}
+document.addEventListener('keydown', e=>{
+  if(!sess||!sess.boss) return;
+  if(e.key>='0'&&e.key<='9') bossKey(parseInt(e.key,10));
+  else if(e.key==='Backspace') bossKey(-1);
+  else if(e.key==='Enter') bossSubmit();
+});
+
+/* ================= BADGES & GUIDE ================= */
+function badges(){
+  app.innerHTML = `<button class="backLink" onclick="home()">⬅ Home</button>
+    <h1 style="font-size:22px;">🏅 Muntaha's Badges</h1>
+    <div class="sub">${S.ach.length} of ${ACH.length} collected</div>
+    <div class="card">
+      ${ACH.map(a=>`<div class="badgeRow ${S.ach.includes(a.id)?'':'locked'}">
+        <span class="be">${a.emoji}</span>
+        <div><div class="bn">${a.name}</div><div class="bd">${a.desc}</div></div>
+        ${S.ach.includes(a.id)?'<span style="margin-left:auto;font-size:20px;">✅</span>':'<span style="margin-left:auto;font-size:20px;">🔒</span>'}
+      </div>`).join('')}
+    </div>`;
+}
+function guide(){
+  app.innerHTML = `<button class="backLink" onclick="home()">⬅ Home</button>
+    <div class="card">
+      <b style="color:#7c3aed;font-size:17px;">👨‍👧 Grown-up guide — the 30-minute plan</b>
+      <ol style="font-size:14px;color:#4c1d95;line-height:1.8;margin:10px 0 10px 18px;">
+        <li><b>Minutes 0–5:</b> "Learn the Trick" together — the whole table rests on 13 = 10 + 3.</li>
+        <li><b>Minutes 5–12:</b> Split Magic (builds the strategy step by step).</li>
+        <li><b>Minutes 12–18:</b> Number Hop or Mystery Number (whichever she rates 😍 — the game moves her favourites to the top).</li>
+        <li><b>Minutes 18–24:</b> Speed Stars for fluency. The game quietly repeats facts she gets wrong more often.</li>
+        <li><b>Minutes 24–30:</b> Boss Battle test. 10+/12 = solid; 12/12 = mastered. She can retest herself any day — the 🔥 daily streak rewards coming back.</li>
+      </ol>
+      <div style="font-size:13px;color:#7e22ce;">Progress is saved on this device automatically.</div>
+      <button class="slideBtn ghost" style="font-size:14px;" onclick="if(confirm('Erase ALL progress, XP and badges?')){localStorage.removeItem(KEY);location.reload();}">Reset all progress</button>
+    </div>`;
+}
+
+/* ================= GO ================= */
+home();
+</script>
+</body>
+</html>
